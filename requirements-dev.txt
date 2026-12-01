@@ -1,5 +1,5 @@
 pytest==9.0.3
-hypothesis==6.112.1
+hypothesis==6.170.23
 flake8==7.5.0
 flake8-docstrings==1.7.0
 flake8-bugbear==26.11.22
