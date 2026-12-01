@@ -11,4 +11,4 @@ requests==2.34.2
 PyJWT[crypto]==2.15.1
 
 # model client for insights and planning; imported lazily
-anthropic>=0.40
+anthropic>=2.14.0
