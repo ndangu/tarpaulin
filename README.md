@@ -226,7 +226,6 @@ limit, subject to configured exemptions) and Google-style docstrings.
 - Started as a course project for Cloud Application Development (CS 493) at
   Oregon State; the AI insights, degree planner and evaluations were added
   after.
-- Developed with AI-assisted pair programming (Claude). The evaluation scripts document the reported workloads.
 
 ## License
 
