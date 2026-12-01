@@ -1,0 +1,47 @@
+{
+  "name": "OSU Computer Science (sample catalog)",
+  "sources": {
+    "prereqs_and_units": "Oregon State University course catalog, CS course listings (catalog.oregonstate.edu), retrieved October 2026. Only alternatives inside this catalog are kept: honors (H) versions, ENGR/ECE/MTH alternatives, and math-placement scores are omitted. CS 374 is listed as equivalent to CS 344.",
+    "offered": "Where 'offered_source' is 'cascades-2026-27-forecast', terms come from the OSU-Cascades 2026-27 course forecast (most courses once a year). Elsewhere every regular term is assumed. Ecampus offers most core courses every term, so check the Ecampus schedule for real planning.",
+    "difficulty": "Heuristic, not data: the course level (1 for 100-level ... 4 for 400-level). Override per course with real data such as pass rates when available."
+  },
+  "programs": {
+    "example-core": {
+      "label": "Example core requirement set (verify against your official degree audit)",
+      "required": ["CS 161", "CS 162", "CS 225", "CS 261", "CS 271", "CS 290", "CS 325", "CS 340",
+                   "CS 361", "CS 362", "CS 372", "CS 374", "CS 467"]
+    }
+  },
+  "courses": [
+    {"code": "CS 161", "title": "Introduction to Computer Science I", "units": 4, "prereqs": []},
+    {"code": "CS 162", "title": "Introduction to Computer Science II", "units": 4, "prereqs": [{"any_of": ["CS 161"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 225", "title": "Discrete Structures in Computer Science", "units": 4, "prereqs": []},
+    {"code": "CS 261", "title": "Data Structures", "units": 4, "prereqs": [{"any_of": ["CS 162"]}, {"any_of": ["CS 225"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 271", "title": "Computer Architecture and Assembly Language", "units": 4, "prereqs": [{"any_of": ["CS 161"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 274", "title": "Introduction to Systems Programming", "units": 4, "prereqs": [{"any_of": ["CS 162"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 290", "title": "Web Development", "units": 4, "prereqs": [{"any_of": ["CS 162"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 321", "title": "Introduction to Theory of Computation", "units": 3, "prereqs": [{"any_of": ["CS 261"]}, {"any_of": ["CS 225"]}]},
+    {"code": "CS 325", "title": "Analysis of Algorithms", "units": 4, "prereqs": [{"any_of": ["CS 261"]}, {"any_of": ["CS 225"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 331", "title": "Introduction to Artificial Intelligence", "units": 4, "prereqs": [{"any_of": ["CS 325"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 340", "title": "Introduction to Databases", "units": 4, "prereqs": [{"any_of": ["CS 261"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 352", "title": "Introduction to Usability Engineering", "units": 4, "prereqs": [{"any_of": ["CS 161"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 361", "title": "Software Engineering I", "units": 4, "prereqs": [{"any_of": ["CS 261"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 362", "title": "Software Engineering II", "units": 4, "prereqs": [{"any_of": ["CS 261"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 370", "title": "Introduction to Security", "units": 4, "prereqs": [{"any_of": ["CS 374"], "concurrent_ok": true}]},
+    {"code": "CS 372", "title": "Introduction to Computer Networks", "units": 4, "prereqs": [{"any_of": ["CS 261"]}, {"any_of": ["CS 271"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 373", "title": "Defense Against the Dark Arts", "units": 4, "prereqs": [{"any_of": ["CS 370"]}]},
+    {"code": "CS 374", "title": "Operating Systems I", "units": 4, "prereqs": [{"any_of": ["CS 261"]}, {"any_of": ["CS 274"]}, {"any_of": ["CS 271"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 381", "title": "Programming Language Fundamentals", "units": 4, "prereqs": [{"any_of": ["CS 261"]}, {"any_of": ["CS 225"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 391", "title": "Social and Ethical Issues in Computer Science", "units": 3, "prereqs": [], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 427", "title": "Cryptography", "units": 4, "prereqs": [{"any_of": ["CS 261"]}]},
+    {"code": "CS 450", "title": "Introduction to Computer Graphics", "units": 4, "prereqs": [{"any_of": ["CS 261"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 464", "title": "Open Source Software", "units": 4, "prereqs": [{"any_of": ["CS 361", "CS 362"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 467", "title": "Online Capstone Project", "units": 4, "prereqs": [{"any_of": ["CS 361"]}, {"any_of": ["CS 362"]}, {"any_of": ["CS 374"]}]},
+    {"code": "CS 473", "title": "Introduction to Digital Forensics", "units": 4, "prereqs": [{"any_of": ["CS 374"]}, {"any_of": ["CS 370"]}]},
+    {"code": "CS 475", "title": "Introduction to Parallel Programming", "units": 4, "prereqs": [{"any_of": ["CS 261"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 478", "title": "Network Security", "units": 4, "prereqs": [{"any_of": ["CS 372"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 492", "title": "Mobile Software Development", "units": 4, "prereqs": [{"any_of": ["CS 374"]}], "offered": ["winter"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 493", "title": "Cloud Application Development", "units": 4, "prereqs": [{"any_of": ["CS 290"]}, {"any_of": ["CS 340"]}, {"any_of": ["CS 372"]}], "offered": ["spring"], "offered_source": "cascades-2026-27-forecast"},
+    {"code": "CS 494", "title": "Advanced Web Development", "units": 4, "prereqs": [{"any_of": ["CS 290"]}, {"any_of": ["CS 340"]}], "offered": ["fall"], "offered_source": "cascades-2026-27-forecast"}
+  ]
+}
