@@ -1,0 +1,51 @@
+{
+  "model": "fake-gold",
+  "schedule": "30 questions x 3 roles x 2 visits; 40 goals x 2 visits",
+  "statuses": {
+    "insights 200": 180,
+    "planner 200": 80
+  },
+  "steps": {
+    "plan": {
+      "calls_without_cache": 180,
+      "calls_with_cache": 30,
+      "calls_avoided": 150,
+      "first_visit_without_cache": 90,
+      "first_visit_with_cache": 30,
+      "hit_rate": 0.833,
+      "prompt_chars_not_sent": 190930
+    },
+    "summary": {
+      "calls_without_cache": 180,
+      "calls_with_cache": 90,
+      "calls_avoided": 90,
+      "first_visit_without_cache": 90,
+      "first_visit_with_cache": 90,
+      "hit_rate": 0.5,
+      "prompt_chars_not_sent": 45868
+    },
+    "settings": {
+      "calls_without_cache": 80,
+      "calls_with_cache": 40,
+      "calls_avoided": 40,
+      "first_visit_without_cache": 40,
+      "first_visit_with_cache": 40,
+      "hit_rate": 0.5,
+      "prompt_chars_not_sent": 104654
+    },
+    "explain": {
+      "calls_without_cache": 80,
+      "calls_with_cache": 26,
+      "calls_avoided": 54,
+      "first_visit_without_cache": 40,
+      "first_visit_with_cache": 26,
+      "hit_rate": 0.675,
+      "prompt_chars_not_sent": 191251
+    }
+  },
+  "total_calls_without_cache": 520,
+  "total_calls_with_cache": 186,
+  "lookup": {
+    "plan_hit_us": 8.9
+  }
+}

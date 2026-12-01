@@ -1,0 +1,31 @@
+{
+  "validity": {
+    "cases": 20000,
+    "plans_made": 15033,
+    "infeasible": 4967,
+    "conflicts": 0,
+    "checker_violations": 0,
+    "at_lower_bound_pct": 73.6,
+    "courses_per_plan_median": 7
+  },
+  "optimality_small": {
+    "cases_compared": 1633,
+    "optimal_pct": 99.1,
+    "max_gap_terms": 2,
+    "mean_gap_terms": 0.01,
+    "infeasible_checked": 352,
+    "infeasible_confirmed": 352
+  },
+  "latency": {
+    "osu_catalog_ms": {
+      "p50": 0.44,
+      "p95": 0.69,
+      "runs": 1000
+    },
+    "random_100_course_ms": {
+      "p50": 2.73,
+      "p95": 10.68,
+      "runs": 100
+    }
+  }
+}

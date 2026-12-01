@@ -1,0 +1,10 @@
+{
+  "_note": "EXAMPLE ONLY - replace with your real terms and courses, then run: python -m evals.student_path evals/student_path.json --every-term",
+  "max_units": 8,
+  "skip_summer": false,
+  "terms": {
+    "fall-24": ["CS 161", "CS 225"],
+    "winter-25": ["CS 162", "CS 271"],
+    "spring-25": ["CS 261", "CS 290"]
+  }
+}
