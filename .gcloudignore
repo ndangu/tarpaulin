@@ -1,0 +1,14 @@
+# App Engine upload exclusions (gitignore syntax)
+.gcloudignore
+.git
+.gitignore
+.github/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.env
+venv/
+tests/
+evals/
+docs/
+scripts/

@@ -1,0 +1,234 @@
+openapi: 3.0.3
+info:
+  title: Tarpaulin Course Management API
+  version: "1.0.0"
+  description: >
+    REST API for a lightweight course-management tool. Auth is via Auth0-issued
+    JWTs; access is role-based (admin, instructor, student). Built for Google
+    App Engine with Datastore (records) and Cloud Storage (avatars).
+servers:
+  - url: https://{project}.uc.r.appspot.com
+    variables: { project: { default: your-project } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Unauthorized: { description: "Missing or invalid JWT (401)" }
+    Forbidden: { description: "Valid JWT but insufficient role/ownership (403)" }
+    NotFound: { description: "Resource not found (404)" }
+  schemas:
+    PlanSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        max_units: { type: integer, minimum: 4, maximum: 20, default: 12 }
+        light_terms: { type: array, items: { type: string, enum: [winter, spring, summer, fall] } }
+        light_units: { type: integer, minimum: 4, maximum: 20 }
+        skip_summer: { type: boolean, default: true }
+        end_term: { type: string, example: "spring-28" }
+        include: { type: array, items: { type: string }, description: "Extra courses (must exist in the catalog)" }
+        exclude: { type: array, items: { type: string } }
+        max_difficulty: { type: integer, minimum: 1, maximum: 40 }
+        fail: { type: array, items: { type: string }, description: "What-if: courses to treat as failed" }
+    PlanRequest:
+      type: object
+      properties:
+        goals: { type: string, maxLength: 800, example: "Finish by June 2028, max 12 units, lighter spring, and add cryptography" }
+        settings: { $ref: "#/components/schemas/PlanSettings" }
+        start_term: { type: string, example: "winter-27", description: "Defaults to the upcoming term" }
+        program: { type: string, default: example-core }
+        targets: { type: array, items: { type: string } }
+        completed: { type: array, items: { type: string }, description: "Only used when planning for yourself; otherwise the student's record is used" }
+        student_id: { type: integer, description: "Plan for another student (instructor of their course, or admin)" }
+        explain: { type: boolean, default: true }
+security: [{ bearerAuth: [] }]
+paths:
+  /users/login:
+    post:
+      summary: Exchange username/password for a JWT (public)
+      security: []
+      responses: { "200": { description: "id_token returned" }, "400": { description: "Invalid body" }, "401": { $ref: "#/components/responses/Unauthorized" } }
+  /users:
+    get:
+      summary: List all users (admin only)
+      responses: { "200": { description: "User summaries" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" } }
+  /users/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      summary: Get a user (admin or the user themselves)
+      responses: { "200": { description: "User detail with courses" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" } }
+  /users/{id}/avatar:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      summary: Upload/replace avatar (the user only); multipart file field
+      responses: { "200": { description: "avatar_url" }, "400": { description: "No file" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" } }
+    get:
+      summary: Download avatar (the user only)
+      responses: { "200": { description: "PNG image" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" } }
+    delete:
+      summary: Delete avatar (the user only)
+      responses: { "204": { description: "Deleted" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" } }
+  /courses:
+    post:
+      summary: Create a course (admin only)
+      responses: { "201": { description: "Course created" }, "400": { description: "Invalid body" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "409": { description: "instructor_id invalid" } }
+    get:
+      summary: List courses, paginated (public)
+      security: []
+      parameters:
+        - { name: offset, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses: { "200": { description: "Page of courses with optional next link" } }
+  /courses/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      summary: Get a course (public)
+      security: []
+      responses: { "200": { description: "Course" }, "404": { $ref: "#/components/responses/NotFound" } }
+    patch:
+      summary: Update a course (admin only)
+      responses: { "200": { description: "Updated" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "409": { description: "instructor_id invalid" } }
+    delete:
+      summary: Delete a course (admin only)
+      responses: { "204": { description: "Deleted" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" } }
+  /courses/{id}/students:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    patch:
+      summary: Update enrollment (admin or the assigned instructor)
+      responses: { "200": { description: "Enrollment updated" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "409": { description: "Enrollment data invalid" } }
+    get:
+      summary: List enrolled students (admin or the assigned instructor)
+      responses: { "200": { description: "Student ids" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" } }
+  /insights/ask:
+    post:
+      summary: Ask a plain-English question about course data (AI); answers are limited to the caller's own scope
+      description: >
+        An LLM turns the question into a small allow-listed query plan, which is validated
+        (one repair attempt on failure). The server then applies the caller's permissions
+        (admin = all courses, instructor = courses they teach, student = courses they are
+        enrolled in), computes the result deterministically, and optionally adds a one-sentence
+        summary that is returned only if every number in it appears in the computed result.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 500, example: "Which 3 of my courses have the most students?" }
+                summary: { type: boolean, default: true, description: "false skips the LLM summary (one fewer model call)" }
+      responses:
+        "200":
+          description: Answer with the plan, scope, computed result, summary, and per-stage timings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scope: { type: string, example: "courses you teach" }
+                  plan:
+                    type: object
+                    properties:
+                      metric: { type: string, enum: [course_count, enrollment_total, avg_enrollment, list_courses] }
+                      filters: { type: object, description: "subject, term, number, instructor_id" }
+                      group_by: { type: string, nullable: true, enum: [subject, term, instructor_id] }
+                      sort: { type: string, enum: [asc, desc] }
+                      limit: { type: integer, minimum: 1, maximum: 50 }
+                  result: { type: object, description: "{value, matched} or {rows, matched}" }
+                  summary: { type: string }
+                  grounded: { type: boolean, description: "true if the LLM summary passed the number check; false means a template sentence was used" }
+                  timings_ms: { type: object }
+                  planner: { type: object, description: "{attempts, cache, summary_cache}; cache and summary_cache are hit or miss" }
+        "400": { description: "Missing, empty, or over-long question" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { description: "The question could not be turned into a valid query plan" }
+        "503": { description: "AI service unavailable or timed out; retry after the Retry-After header" }
+  /catalog:
+    get:
+      summary: The course catalog the planner uses (courses, units, prerequisites, offered seasons, programs)
+      security: []
+      responses: { "200": { description: "{name, programs, courses}" } }
+  /users/{id}/completed:
+    put:
+      summary: Set a student's finished courses (the student themself or an admin)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                completed: { type: array, items: { type: string }, example: ["CS 161", "CS 225"] }
+      responses:
+        "200": { description: "Saved (codes normalized, e.g. \"cs161\" -> \"CS 161\")" }
+        "400": { description: "A course code is not in the catalog" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /planner/plan:
+    post:
+      summary: Plan the remaining courses term by term (deterministic planner; optional AI goals parsing and explanation)
+      description: >
+        Give either plain-English `goals` (an LLM turns them into validated settings, with
+        one repair attempt) or structured `settings` (no AI needed), or both (explicit settings
+        win). The plan is built by deterministic code, re-verified by an independent checker
+        before it is returned, and explained either by the LLM (only if every course, term and
+        number it states matches the plan) or by a template. Students plan for themselves;
+        instructors for students enrolled in their courses; admins for anyone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanRequest" }
+      responses:
+        "200":
+          description: Plan, settings used, explanation, and timings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  student_id: { type: integer, nullable: true }
+                  settings: { $ref: "#/components/schemas/PlanSettings" }
+                  plan:
+                    type: object
+                    properties:
+                      status: { type: string, enum: [ok, late, infeasible] }
+                      finish_term: { type: string, example: "spring-29" }
+                      term_count: { type: integer }
+                      lower_bound_terms: { type: integer, description: "Fewest terms any plan could use" }
+                      at_lower_bound: { type: boolean, description: "true means the plan is provably as short as possible" }
+                      terms: { type: array, items: { type: object, description: "{term, units, unit_cap, difficulty, courses[]}" } }
+                      reasons: { type: object, description: "Per course: term, unlocks, chain, after[], offered, prereq_for, required" }
+                      added_prereqs: { type: object, description: "Course added -> the course that needs it" }
+                      issues: { type: array, items: { type: string } }
+                  what_if: { type: object, nullable: true }
+                  checked: { type: boolean, description: "Always true: the plan passed the independent checker" }
+                  explanation: { type: string }
+                  explanation_source: { type: string, enum: [ai, template] }
+                  ai: { type: object, description: "{settings_attempts, settings_cache, explain_cache}; the caches are hit, miss or null when not used" }
+                  timings_ms: { type: object }
+        "400": { description: "Invalid body, term, course code, or settings" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: "Goals couldn't be turned into valid settings, or the settings contradict the catalog (e.g. a needed course is excluded)" }
+        "503": { description: "AI service unavailable while parsing goals; retry after Retry-After (structured settings still work)" }
+  /planner/whatif:
+    post:
+      summary: Same as /planner/plan, but replays the plan with settings.fail courses failed and reports what moves
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanRequest" }
+      responses:
+        "200": { description: "Plan after the failure, plus what_if {failed, failed_in, restart_term, moved[], shift_terms, baseline_finish_term, baseline_terms}" }
+        "400": { description: "No failed course given, or invalid body" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { description: "Unplannable" }
+        "503": { description: "AI service unavailable while parsing goals" }
