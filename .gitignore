@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+venv/
+.venv/
+.hypothesis/
+
+# a real student path stays local
+evals/student_path.json
+
+# deploy secrets for app engine
+secret_env.yaml

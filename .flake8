@@ -1,0 +1,13 @@
+# PEP 8 line length and Google-style docstrings
+# tests are exempt from docstring and line-length checks
+# plugins: flake8-docstrings (D), flake8-bugbear (B), pep8-naming (N)
+[flake8]
+max-line-length = 79
+docstring-convention = google
+exclude = .git,__pycache__,.pytest_cache,cache,venv,.venv
+# PEP 8 permits spacing around complex slice bounds
+extend-ignore = E203
+per-file-ignores =
+    test_*.py: D,E501
+    tests/*: D,E501
+    conftest.py: D,E501
