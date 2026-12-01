@@ -1,0 +1,12 @@
+# keep dependencies patched: dependabot opens a pull request when a
+# new version (or a security fix) is out
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
